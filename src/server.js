@@ -1,25 +1,19 @@
-const dotenv = require("dotenv");
-dotenv.config();
+const dns = require('dns');
+// Force Google DNS if needed (your working solution)
+dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 const app = require("./app");
 const config = require("./config/config");
 const connectDB = require("./config/db");
 
-// Start server FIRST
-const server = app.listen(config.PORT, () => {
-  console.log(`✅ Server running on port ${config.PORT}`);
-  console.log(`📡 Attempting to connect to MongoDB...`);
-   // TODO: Make DNS configurable via environment variables
-// Currently hardcoded to Google DNS (8.8.8.8, 8.8.4.4) 
-// because local DNS was failing. Fix system DNS or move to .env later.
-const dns = require('dns'); 
-dns.setServers(['8.8.8.8', '8.8.4.4']);
- // Then connect to database AFTER server is running
-  connectDB().catch(err => {
-    console.error("❌ MongoDB connection failed:", err.message);
-    console.log("⚠️  Server is still running, but database features won't work!");
+// Connect to DB
+connectDB().then(() => {
+  app.listen(config.PORT, () => {
+    console.log(`✅ Server running on port ${config.PORT}`);
+    console.log(`📝 Day 1: JWT Authentication ready`);
+    console.log(`🔐 Day 2: Password hashing with bcrypt ready`);
   });
+}).catch(err => {
+  console.error("Failed to connect to database:", err);
+  process.exit(1);
 });
-  
-  
-   

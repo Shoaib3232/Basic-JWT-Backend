@@ -1,37 +1,51 @@
+// services/user.service.js
 const User = require("../models/user.model");
-// GET all users
-const getAllUsers = async () => {
-  return await User.find();
+
+const userService = {
+  async createUser(userData) {
+    try {
+      const user = new User(userData);
+      return await user.save();
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  async getAllUsers() {
+    try {
+      return await User.find().sort({ createdAt: -1 });
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  async getUserById(id) {
+    try {
+      return await User.findById(id);
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  async updateUser(id, updateData) {
+    try {
+      return await User.findByIdAndUpdate(
+        id, 
+        updateData, 
+        { new: true, runValidators: true }
+      );
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  async deleteUser(id) {
+    try {
+      return await User.findByIdAndDelete(id);
+    } catch (error) {
+      throw error;
+    }
+  }
 };
 
-// GET user by ID
-const getUserById = async (id) => {
-  return await User.findById(id);
-};
-
-// CREATE user
-const createUser = async (name) => {
-  const newUser = new User({ name });
-  await newUser.save();
-  return newUser;
-};
-
-// UPDATE user
-const updateUser = async (id, name) => {
-  const user = await User.findByIdAndUpdate(id, { name }, { new: true });
-  return user;
-};
-
-// DELETE user
-const deleteUser = async (id) => {
-  const user = await User.findByIdAndDelete(id);
-  return user;
-}; 
-
-module.exports = {
-  getAllUsers,
-  getUserById,
-  createUser,
-  updateUser,
-  deleteUser
-};
+module.exports = userService;
